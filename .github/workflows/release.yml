@@ -1,0 +1,27 @@
+# Pushing a v* tag builds the plug and publishes a GitHub release with the library assets.
+# SilverBullet installs from it with: ghr:godefroi/silverbullet-cooklang/Cooklang.md
+# (library page and its files are fetched as assets of the same release).
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: node check.ts
+      - run: >
+          gh release create "$GITHUB_REF_NAME" --generate-notes
+          testspace/Library/godefroi/Cooklang.md
+          testspace/Library/godefroi/cooklang.plug.js
+          THIRD_PARTY_NOTICES.md
+        env:
+          GH_TOKEN: ${{ github.token }}

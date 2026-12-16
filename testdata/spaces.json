@@ -1,0 +1,1 @@
+{ "cooklang-test": { "name": "Cooklang test", "folder": "/space", "binding": { "prefix": "/" }, "access": "write" } }

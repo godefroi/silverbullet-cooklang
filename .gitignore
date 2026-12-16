@@ -1,0 +1,14 @@
+node_modules/
+wasm.gen.ts
+
+# test space contents except the library page; the plug build output ships via releases
+testspace/*
+!testspace/Library/
+testspace/Library/*
+!testspace/Library/godefroi/
+testspace/Library/godefroi/*.plug.js*
+
+# server runtime state (search index, update checks); only the config is tracked
+testdata/*
+!testdata/users.json
+!testdata/spaces.json

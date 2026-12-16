@@ -1,0 +1,15 @@
+{
+  "name": "silverbullet-cooklang",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node embed-wasm.mjs && plug-compile --dist testspace/Library/godefroi cooklang.plug.yaml",
+    "check": "node check.ts"
+  },
+  "dependencies": {
+    "@cooklang/cooklang": "^0.23.0",
+    "@silverbulletmd/silverbullet": "^3.0.0"
+  }
+}

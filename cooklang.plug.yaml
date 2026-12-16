@@ -1,0 +1,7 @@
+name: cooklang
+functions:
+  CooklangEditor:
+    path: ./cooklang.ts:editor
+    editor: ["cook"]
+  render:
+    path: ./cooklang.ts:render
