@@ -5,3 +5,7 @@ functions:
     editor: ["cook"]
   render:
     path: ./cooklang.ts:render
+  indexRecipe:
+    path: ./cooklang.ts:indexRecipe
+    events:
+      - document:index

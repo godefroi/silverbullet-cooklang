@@ -86,3 +86,39 @@ export function renderRecipe(source: string, scale?: number): string {
   }
   return out.join("\n");
 }
+
+// Fields we set ourselves, or that SilverBullet's object index reserves; frontmatter can't override them.
+const reserved = new Set(["ref", "tag", "tags", "itags", "range", "name", "page", "title", "ingredients"]);
+
+/**
+ * Index objects for one .cook file: a `recipe` (frontmatter plus ingredient names) and one
+ * `ingredient` per listed ingredient, so queries can answer "which recipes use X".
+ */
+export function recipeObjects(path: string, source: string) {
+  if (!parser) throw new Error("initWasm not called");
+  const r = parser.parse(source, null);
+  const { recipe } = r;
+  const meta = recipe.raw_metadata.map as Record<string, unknown>;
+  const title = String(meta.title ?? path.replace(/^.*\//, "").replace(/\.cook$/, ""));
+
+  const ingredients = parser.group_ingredients(r)
+    .filter(({ index }) => cl.ingredient_should_be_listed(recipe.ingredients[index]))
+    .map(({ index, quantity }, i) => {
+      const ing = recipe.ingredients[index];
+      return {
+        ref: `${path}@${i}`,
+        tag: "ingredient",
+        name: cl.ingredient_display_name(ing),
+        quantity: cl.grouped_quantity_is_empty(quantity) ? "" : cl.grouped_quantity_display(quantity),
+        note: ing.note ?? "",
+        page: path,
+        recipe: title,
+      };
+    });
+
+  const extra = Object.fromEntries(Object.entries(meta).filter(([k]) => !reserved.has(k)));
+  return [
+    { ...extra, ref: path, tag: "recipe", name: path, page: path, title, ingredients: [...new Set(ingredients.map((i) => i.name))] },
+    ...ingredients,
+  ];
+}

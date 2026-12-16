@@ -1,11 +1,28 @@
 import { panelStyles } from "@silverbulletmd/silverbullet/lib/panel_styles";
-import { initWasm, renderRecipe } from "./render.ts";
+import { index, space } from "@silverbulletmd/silverbullet/syscalls";
+import { initWasm, recipeObjects, renderRecipe } from "./render.ts";
 import { wasmBase64 } from "./wasm.gen.ts";
+
+const ensureParser = () => initWasm(Uint8Array.from(atob(wasmBase64), (c) => c.charCodeAt(0)));
 
 // Called from the editor iframe via system.invokeFunction("cooklang.render", source).
 export function render(source: string): string {
-  initWasm(Uint8Array.from(atob(wasmBase64), (c) => c.charCodeAt(0)));
+  ensureParser();
   return renderRecipe(source);
+}
+
+// document:index fires for every non-markdown file after the indexer has cleared that
+// file's old objects, so this only has to write the new ones.
+export async function indexRecipe(path: string) {
+  if (!path.endsWith(".cook")) return;
+  try {
+    ensureParser();
+    const source = new TextDecoder().decode(await space.readFile(path));
+    await index.indexObjects(path, recipeObjects(path, source));
+  } catch (e: any) {
+    // A deleted-mid-index or unparseable file shouldn't stop the rest of the space indexing.
+    console.warn(`[cooklang] not indexing ${path}:`, e?.message || e);
+  }
 }
 
 export async function editor(): Promise<{ html: string }> {

@@ -12,6 +12,10 @@ ghr:godefroi/silverbullet-cooklang/Cooklang.md
 
 That installs from the latest GitHub release. To pin a version, use `ghr:godefroi/silverbullet-cooklang@v0.1.0/Cooklang.md`.
 
+## Querying
+
+Each `.cook` file is indexed (on the `document:index` event) as a `recipe` object and one `ingredient` object per ingredient; the library page shows example queries. The objects come from `recipeObjects()` in `render.ts`.
+
 ## Build and check
 
 ```sh
@@ -37,7 +41,8 @@ Open http://localhost:3000/ and navigate to any `.cook` file. After a rebuild, r
 
 ## Known gaps
 
-- Content search doesn't find `.cook` files. Tested on SilverBullet 3.0.1: a "Vanilla" search returns nothing, and the server's search index reports only the `.md` page. Making recipes searchable or queryable would take an indexer in the plug.
+- Full-text search (Ctrl+Shift+F) doesn't find `.cook` files: SilverBullet's server-side index reads only `.md` files, and plugs can't add to it. Recipes are queryable as objects instead (see Querying).
+- Repeated `@ingredient` mentions show up as separate entries in the ingredient list and as separate `ingredient` objects; the `recipe` object's `ingredients` list is deduplicated.
 - The ingredient list sums repeated ingredients and may convert units: `1/4%cup` is listed as "4 tbsp". The inline step text keeps the original.
 - No servings scaling, no ```` ```cook ```` code widget for markdown pages, and no dark-theme check.
 
