@@ -45,7 +45,7 @@ export function renderRecipe(source: string, scale?: number): string {
     for (const { index, quantity } of ingredients) {
       const ing = recipe.ingredients[index];
       const qty = cl.grouped_quantity_is_empty(quantity) ? "" : cl.grouped_quantity_display(quantity);
-      out.push(`<li><span class="cook-qty">${esc(qty)}</span> <b>${esc(cl.ingredient_display_name(ing))}</b>${ing.note ? ` <i>(${esc(ing.note)})</i>` : ""}</li>`);
+      out.push(`<li><span class="cook-qty">${esc(qty)}</span> <b>${esc(cl.ingredient_display_name(ing))}</b>${ing.note ? ` <i>(${esc(ing.note)})</i>` : ""}${cl.ingredient_is_optional(ing) ? ` <small class="cook-optional">(optional)</small>` : ""}</li>`);
     }
     out.push(`</ul>`);
   }
@@ -88,10 +88,11 @@ export function renderRecipe(source: string, scale?: number): string {
 }
 
 // Fields we set ourselves, or that SilverBullet's object index reserves; frontmatter can't override them.
-const reserved = new Set(["ref", "tag", "tags", "itags", "range", "name", "page", "title", "ingredients"]);
+const reserved = new Set(["ref", "tag", "tags", "itags", "range", "name", "page", "title", "ingredients", "requires"]);
 
 /**
- * Index objects for one .cook file: a `recipe` (frontmatter plus ingredient names) and one
+ * Index objects for one .cook file: a `recipe` (frontmatter, ingredient names, and `requires`, the
+ * canonical names of its non-optional ingredients) and one
  * `ingredient` per listed ingredient, so queries can answer "which recipes use X".
  */
 export function recipeObjects(path: string, source: string) {
@@ -109,6 +110,8 @@ export function recipeObjects(path: string, source: string) {
         ref: `${path}@${i}`,
         tag: "ingredient",
         name: cl.ingredient_display_name(ing),
+        canonicalName: ing.name,
+        optional: cl.ingredient_is_optional(ing),
         quantity: cl.grouped_quantity_is_empty(quantity) ? "" : cl.grouped_quantity_display(quantity),
         note: ing.note ?? "",
         page: path,
@@ -116,9 +119,18 @@ export function recipeObjects(path: string, source: string) {
       };
     });
 
+  // Canonical, not display, names: in `@white rum|rum{}` the alias is only step text, and matching
+  // on it would let any rum stand in for white rum. An ingredient that is optional in one mention
+  // and required in another has an entry for each, so it ends up in the list.
+  const requires = new Map<string, string>();
+  for (const { optional, canonicalName } of ingredients) {
+    const key = canonicalName.toLowerCase();
+    if (!optional && !requires.has(key)) requires.set(key, canonicalName);
+  }
+
   const extra = Object.fromEntries(Object.entries(meta).filter(([k]) => !reserved.has(k)));
   return [
-    { ...extra, ref: path, tag: "recipe", name: path, page: path, title, ingredients: [...new Set(ingredients.map((i) => i.name))] },
+    { ...extra, ref: path, tag: "recipe", name: path, page: path, title, ingredients: [...new Set(ingredients.map((i) => i.name))], requires: [...requires.values()] },
     ...ingredients,
   ];
 }

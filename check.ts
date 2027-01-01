@@ -36,6 +36,16 @@ if (ings.length !== 3 || ings[0].tag !== "ingredient" || ings[0].ref !== "Tests/
 const [noTitle] = recipeObjects("A/Plain Bread.cook", "---\ntag: evil\nref: x\n---\nMix @flour{}.\n");
 if (noTitle.title !== "Plain Bread" || noTitle.tag !== "recipe" || noTitle.ref !== "A/Plain Bread.cook") throw new Error(`fallbacks wrong: ${JSON.stringify(noTitle)}`);
 
+// `requires` holds canonical names (not aliases), once each whatever the case, without optional ingredients.
+const drink = "---\nrequires: evil\n---\nStir @white rum|rum{2%oz}, @Lime Juice{1%oz} and @lime juice{1%tsp}. Add @?orange peel{1}, @?mint{1}, then @mint{2}.\n";
+const [drinkRec, ...drinkIngs] = recipeObjects("Drink.cook", drink);
+if (JSON.stringify(drinkRec.requires) !== '["white rum","Lime Juice","mint"]') throw new Error(`recipe.requires = ${JSON.stringify(drinkRec.requires)}`);
+const flags = drinkIngs.map((i: any) => `${i.name}/${i.canonicalName}/${i.optional}`).join();
+if (flags !== "rum/white rum/false,Lime Juice/Lime Juice/false,lime juice/lime juice/false,orange peel/orange peel/true,mint/mint/true,mint/mint/false")
+  throw new Error(`ingredient flags wrong: ${flags}`);
+const marks = renderRecipe(drink).match(/\(optional\)/g)?.length;
+if (marks !== 2) throw new Error(`expected 2 "(optional)" marks, got ${marks}`);
+
 // The parser's warning report is inserted as HTML; source text echoed in it must be escaped.
 const report = renderRecipe("Bake ~{5%<img src=x onerror=alert(1)>}.");
 if (!report.includes("Parser warnings")) throw new Error(`expected a warning report\n${report}`);
