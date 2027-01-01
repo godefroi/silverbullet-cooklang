@@ -14,7 +14,7 @@ That installs from the latest GitHub release. To pin a version, use `ghr:godefro
 
 ## Querying
 
-Each `.cook` file is indexed (on the `document:index` event) as a `recipe` object and one `ingredient` object per ingredient; the library page shows example queries. The objects come from `recipeObjects()` in `render.ts`.
+Each `.cook` file is indexed (on the `document:index` event) as a `recipe` object and one `ingredient` object per ingredient; the library page shows example queries. A recipe's `requires` list has the canonical names of its non-optional ingredients: `@white rum|rum{}` is listed as `white rum`, and `@?orange peel{}` is left out. The objects come from `recipeObjects()` in `render.ts`.
 
 ## Build and check
 
